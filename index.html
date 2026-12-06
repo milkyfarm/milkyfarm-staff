@@ -111,6 +111,7 @@
     .vgh { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
     .vg .r { display: flex; gap: 10px; align-items: baseline; font-size: 15px; line-height: 1.6; }
     .vg .vn { font-weight: 800; min-width: 5.5em; flex: none; }
+    .vsub { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.5; margin: 0 0 4px; overflow-wrap: anywhere; }
     .vnote { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
   </style>
 </head>
@@ -189,7 +190,7 @@
 </div>
 
 <script>
-  var VER = '2026-11-25b';   // 11/21 版番号（画面の下に出す。新しい版が出たら自動で読み直す）
+  var VER = '2026-12-06a';   // 11/21 版番号（画面の下に出す。新しい版が出たら自動で読み直す）
   var EXEC = 'https://script.google.com/macros/s/AKfycbweBFqQ_3hq_fmIR12lAtrToWwCSDW2U5SU87Ng6k-H3Xjf1cQrMA93jEJDOObam79j4A/exec';
   var VAPID = 'BF95IondUGeHdtRooS430nvgnnp-59ZUumsC_bg0faFk_p8CDBtLa-19zha3Jn085QqsshbjgHtwPJLEokv57wU';   // 公開鍵（置いてよい）
   // ボタンの最初の形（シート「入口のボタン」が読めたらそちらを使う）
@@ -282,7 +283,7 @@
     var COL = { '乾乳': '#E9A54E', '搾乳': '#4C88AA', '子牛': '#5FA36B' };
     $('vac').innerHTML = groups.length ? groups.map(function (g) {
       return '<div class="vg" style="border-left-color:' + (COL[g.name] || '#9AB') + '"><div class="vgh" style="color:' + (COL[g.name] || '#567') + '">' + esc(g.name) + '</div>' +
-        g.rows.map(function (r) { return '<div class="r"><span class="vn">' + esc(r[0]) + '</span><span>' + (r[1] ? esc(r[1]) : '<span class="none">なし</span>') + '</span></div>'; }).join('') + '</div>';
+        g.rows.map(function (r) { if (/^※/.test(r[0]) && !r[1]) return '<div class="vsub">' + esc(r[0]) + '</div>'; /* 12/6 TSVの下の一文（※死産…）は薬の欄にしない。はみ出し・「なし」が出ていた（外から触る点検） */ return '<div class="r"><span class="vn">' + esc(r[0]) + '</span><span>' + (r[1] ? esc(r[1]) : '<span class="none">なし</span>') + '</span></div>'; }).join('') + '</div>';
     }).join('') : none;
     // 11/21h 大誠さん：注意書きは元の文のまま。RS生ワクだけにかかって見えないよう、区分の枠の外に線で区切ってカードの一番下に
     $('vac').innerHTML += '<div class="vnote">※この一覧には、体調不良で延期した牛・子牛は載っていません。延期した牛がいないか確認してください</div>';
