@@ -190,7 +190,7 @@
 </div>
 
 <script>
-  var VER = '2026-12-06a';   // 11/21 版番号（画面の下に出す。新しい版が出たら自動で読み直す）
+  var VER = '2026-12-11a';   // 11/21 版番号（画面の下に出す。新しい版が出たら自動で読み直す）
   var EXEC = 'https://script.google.com/macros/s/AKfycbweBFqQ_3hq_fmIR12lAtrToWwCSDW2U5SU87Ng6k-H3Xjf1cQrMA93jEJDOObam79j4A/exec';
   var VAPID = 'BF95IondUGeHdtRooS430nvgnnp-59ZUumsC_bg0faFk_p8CDBtLa-19zha3Jn085QqsshbjgHtwPJLEokv57wU';   // 公開鍵（置いてよい）
   // ボタンの最初の形（シート「入口のボタン」が読めたらそちらを使う）
@@ -337,7 +337,8 @@
   function stampAsk(id) {
     if (String(id).indexOf('task:') === 0) { var T = stampFind(stampNow.tasks, id); if (!T) return; askBox(T.ask || 'やりましたか？', [T.head].concat(T.lines), '完了にする', function () { stampSend(id, false); }, true); return; }
     if (id === 'keep') { var K = stampNow.keep; if (!K) return; askBox('この牛を Horizon で空胎維持にして、繁殖台帳に「中止」と書きましたか？', K.lines, '完了にする', function () { stampSend('keep', false); }, true); return; }
-    if (id === 'photo') { var P = stampNow.photo; if (!P) return; askBox('写真を送らずに完了にしますか？', P.lines.map(function (s) { return String(s).replace(/^・/, ''); }), '完了にする', function () { stampSend('photo', false); }, true); return; }
+    // 12/11 大誠さん：完了を押したらすぐ消す。写真がまだ届いていなければ1回聞く（はい＝送るページなし・今回は送らない）。届いていれば確かめだけ
+    if (id === 'photo') { var P = stampNow.photo; if (!P) return; askBox(P.arrived ? '写真が届いています。完了にしますか？' : '写真がまだ届いていません。送らずに完了にしますか？', P.lines.map(function (s) { return String(s).replace(/^・/, ''); }), P.arrived ? '完了にする' : 'はい（完了にする）', function () { stampSend('photo', false); }, true); return; }
     var x = stampFind(stampNow.todo, id); if (!x) return; askBox('この牛の台帳に済印を押しましたか？', x.lines, '完了にする', function () { stampSend(id, false); }); }
   function stampUndo(id) {
     if (String(id).indexOf('task:') === 0) { var TD = stampFind(stampNow.tasksDone, id); if (!TD) return; askBox('お知らせに戻しますか？', [TD.head].concat(TD.lines), '戻す', function () { stampSend(id, true); }, true); return; }
